@@ -18,6 +18,7 @@ import { isBibleBook, countCompleted, TOTAL_CHAPTERS } from '../../hooks/useBibl
 import BiblePlanView from '../books/BiblePlanView'
 import BookThread from './BookThread'
 import AvatarActions from '../status/AvatarActions'
+import CountryFlag from '../ui/CountryFlag'
 import StatusRing from '../status/StatusRing'
 
 function BookLikeButton({ bookId, ownerUid, myUid }) {
@@ -180,7 +181,7 @@ export default function UserProfileScreen({ targetUser, isFollowing, onFollow, o
           </div>
         </div>
 
-        <h2 className="text-lg font-bold text-slate-800">{fullUser.displayName||'Lector'}</h2>
+        <h2 className="text-lg font-bold text-slate-800">{fullUser.displayName||'Lector'}<CountryFlag key={fullUser.countryCode || fullUser.uid} code={fullUser.countryCode} /></h2>
         {fullUser.bio && <p className="text-sm text-slate-600 italic mt-1">"{fullUser.bio}"</p>}
 
         <div className="flex gap-4 mt-2 text-xs text-slate-500">

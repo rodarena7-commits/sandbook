@@ -142,6 +142,14 @@ export function AuthProvider({ children }) {
             setLanguageState(profileData.language)
           }
           setOnline(firebaseUser.uid, true)
+          // Cuentas anteriores sin país: se completa al entrar (para la bandera del perfil)
+          if (!profileData.countryCode && !firebaseUser.isAnonymous) {
+            detectUserLocation().then(({ countryCode }) => {
+              if (!countryCode) return
+              setProfile(p => (p ? { ...p, countryCode } : p))
+              return updateDoc(ref, { countryCode })
+            }).catch(() => {})
+          }
         } else {
           const { countryCode, language: autoLang } = await detectUserLocation()
           const detectedLang = savedLanguage() || autoLang

@@ -8,6 +8,7 @@ import { useNotifications } from '../hooks/useNotifications'
 import { searchBooks } from '../hooks/useGoogleBooks'
 import ImagePickerSheet from '../components/ui/ImagePickerSheet'
 import AvatarActions from '../components/status/AvatarActions'
+import CountryFlag from '../components/ui/CountryFlag'
 import StatusRing from '../components/status/StatusRing'
 import { savePhotoWithHistory } from '../hooks/usePhotoHistory'
 import { timeAgo as timeAgoText } from '../utils/timeAgo'
@@ -778,7 +779,7 @@ export default function ProfilePage({ onGoToPlan }) {
           </div>
 
           {/* Name + info */}
-          <h2 className="text-lg font-bold text-slate-800">{profile?.displayName || t('soc_reader_default')}</h2>
+          <h2 className="text-lg font-bold text-slate-800">{profile?.displayName || t('soc_reader_default')}<CountryFlag key={profile?.countryCode || ''} code={profile?.countryCode} /></h2>
           {memberSince && <p className="text-[10px] text-slate-300 mt-0.5">{t('prof_member_since')} {memberSince}</p>}
 
           {/* Followers / Following — clickeables */}
