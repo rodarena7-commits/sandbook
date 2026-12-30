@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, Suspense, lazy } from 'react'
-import { ArrowLeft, Send, Lock, Loader2, FileText, BookOpenText, Mic, Trash2, Play, Pause, Video, Link2 } from 'lucide-react'
+import { ArrowLeft, Send, Lock, Loader2, FileText, BookOpenText, Mic, Trash2, Play, Pause, Video } from 'lucide-react'
 import { useCall } from '../../contexts/CallContext'
 import SectionTour from '../ui/SectionTour'
 import AvatarActions from '../status/AvatarActions'
@@ -9,15 +9,10 @@ import { useMessages } from '../../hooks/useMessages'
 import { getConvId } from '../../hooks/useConversations'
 import { useVoiceRecorder, MAX_VOICE_SECONDS } from '../../hooks/useVoiceRecorder'
 import { useAuth } from '../../contexts/AuthContext'
+import { useUsers } from '../../hooks/useUsers'
+import UserProfileScreen from '../social/UserProfileScreen'
 
 const PdfViewerSheet = lazy(() => import('../ui/PdfViewerSheet'))
-
-// Sala de Jitsi Meet: gratis y sin servidor propio. El nombre aleatorio hace de "llave".
-const JITSI_HOST = 'https://meet.jit.si'
-
-function newCallUrl() {
-  return `${JITSI_HOST}/Sandbook-${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`
-}
 
 function formatDuration(s) {
   const m = Math.floor(s / 60)
@@ -140,7 +135,9 @@ function Avatar({ photoURL, displayName, size = 8 }) {
 }
 
 export default function ChatWindow({ myUid, myProfile, otherUser, canSend, onSend, onBack }) {
-  const { t } = useAuth()
+  const { t, profile, setProfile } = useAuth()
+  const [showProfile, setShowProfile] = useState(false)
+  const { getUserBooks, followUser, unfollowUser } = useUsers(myUid, profile, setProfile)
   const convId = getConvId(myUid, otherUser.uid)
   const { messages, loading } = useMessages(convId)
   const [text, setText] = useState('')
@@ -189,14 +186,6 @@ export default function ChatWindow({ myUid, myProfile, otherUser, canSend, onSen
     if (voice.recording && voice.seconds >= MAX_VOICE_SECONDS) finishRecording()
   }, [voice.recording, voice.seconds])
 
-  // Respaldo: manda un enlace de Jitsi (abre en el navegador)
-  async function startLinkCall() {
-    if (!canSend || sending) return
-    const url = newCallUrl()
-    await sendAttachment({ kind: 'call', title: 'Videollamada', url })
-    window.open(url, '_blank', 'noopener,noreferrer')
-  }
-
   return (
     <div className="fixed inset-0 z-[60] bg-slate-50 flex flex-col w-full max-w-5xl mx-auto">
       {/* Header */}
@@ -209,19 +198,9 @@ export default function ChatWindow({ myUid, myProfile, otherUser, canSend, onSen
             <Avatar photoURL={otherUser.photoURL} displayName={otherUser.displayName} size={8} />
           </StatusRing>
         </AvatarActions>
-        <div className="flex-1 min-w-0">
+        <button type="button" onClick={() => setShowProfile(true)} className="flex-1 min-w-0 text-left">
           <p className="font-semibold text-slate-800 text-sm">{otherUser.displayName || 'Lector'}</p>
           {!canSend && <p className="text-[10px] text-slate-400 flex items-center gap-1"><Lock size={9} /> {t('chat_no_messages')}</p>}
-        </div>
-        <button
-          data-tour="chat-link"
-          onClick={startLinkCall}
-          disabled={!canSend || sending || voice.recording}
-          aria-label={t('chat_send_link')}
-          title={t('chat_send_link_title')}
-          className="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 disabled:opacity-40 active:scale-90 transition-all"
-        >
-          <Link2 size={16} />
         </button>
         <button
           data-tour="chat-call"
@@ -233,6 +212,19 @@ export default function ChatWindow({ myUid, myProfile, otherUser, canSend, onSen
           <Video size={17} />
         </button>
       </div>
+
+      {/* Perfil: se abre al tocar el nombre */}
+      {showProfile && (
+        <UserProfileScreen
+          targetUser={otherUser}
+          isFollowing={(profile?.following || []).includes(otherUser.uid)}
+          onFollow={followUser}
+          onUnfollow={unfollowUser}
+          onMessage={() => setShowProfile(false)}
+          onBack={() => setShowProfile(false)}
+          getUserBooks={getUserBooks}
+        />
+      )}
 
       {/* Messages */}
       <div data-no-track className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-2">

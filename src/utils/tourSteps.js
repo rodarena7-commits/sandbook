@@ -42,7 +42,6 @@ export const TOURS = {
 
   // Se muestra la primera vez que se abre un chat
   chat: [
-    step('chat_link', 'chat-link'),
     step('chat_call', 'chat-call'),
     step('chat_input', 'chat-input'),
   ],

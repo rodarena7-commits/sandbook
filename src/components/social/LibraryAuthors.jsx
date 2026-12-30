@@ -72,12 +72,11 @@ function AuthorTile({ author, favorite, uid, savedIds, onAddBook, onToggleFav, o
   return (
     <div ref={ref} className="flex flex-col items-center text-center bg-white rounded-2xl p-2 shadow-sm border border-slate-100 min-w-0">
       <button onClick={() => setOpen(true)} className="w-full flex flex-col items-center">
-        {photo
-          ? <img src={photo} alt={author.name} referrerPolicy="no-referrer" onError={() => setFailed(true)}
-              className="w-14 h-14 rounded-full object-cover border-2 border-amber-200" />
-          : <div className="w-14 h-14 rounded-full bg-amber-100 border-2 border-amber-200 flex items-center justify-center font-bold text-amber-600 text-lg">
-              {author.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
-            </div>}
+        <div className="relative w-14 h-14 rounded-full bg-amber-100 border-2 border-amber-200 overflow-hidden flex items-center justify-center font-bold text-amber-600 text-lg">
+          {author.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
+          {photo && <img src={photo} alt={author.name} referrerPolicy="no-referrer" onError={() => setFailed(true)}
+            className="absolute inset-0 w-full h-full object-cover text-transparent" />}
+        </div>
         <p className="w-full mt-1.5 text-xs font-semibold text-slate-800 line-clamp-2 leading-tight min-h-[2rem]">{author.name}</p>
         <p className="text-[10px] text-slate-400">{author.count} {t('lib_books_count')}</p>
       </button>
