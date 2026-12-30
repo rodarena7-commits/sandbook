@@ -18,17 +18,41 @@ function authorsFromBooks(books) {
   return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
 }
 
-// La misma foto que aparece al abrir un libro (Open Library); se busca una sola vez por sesión
+// La misma foto que aparece al abrir un libro (Open Library). Se piden de a pocas para no
+// saturar el sitio, y lo encontrado queda guardado en el aparato
+const STORE = 'sb_author_olid'
+const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {} } catch { return {} } })()
+let running = 0
+const waiting = []
+async function inTurn(task) {
+  if (running >= 3) await new Promise(resolve => waiting.push(resolve))
+  else running++
+  try { return await task() }
+  finally { const next = waiting.shift(); if (next) next(); else running-- }
+}
+
+function olResult(olid) {
+  return { olid, photoUrl: olid ? `https://covers.openlibrary.org/a/olid/${olid}-M.jpg?default=false` : null }
+}
+
 const found = new Map()
 async function openLibraryAuthor(name) {
+  if (name in saved) return olResult(saved[name])
   if (!found.has(name)) {
-    found.set(name, fetch(`https://openlibrary.org/search/authors.json?q=${encodeURIComponent(name)}&limit=1`)
-      .then(r => r.json())
-      .then(d => {
-        const olid = d.docs?.[0]?.key?.replace('/authors/', '') || null
-        return { olid, photoUrl: olid ? `https://covers.openlibrary.org/a/olid/${olid}-M.jpg?default=false` : null }
-      })
-      .catch(() => { found.delete(name); return {} }))
+    found.set(name, inTurn(async () => {
+      try {
+        const r = await fetch(`https://openlibrary.org/search/authors.json?q=${encodeURIComponent(name)}&limit=1`,
+          AbortSignal.timeout ? { signal: AbortSignal.timeout(8000) } : {})
+        if (!r.ok) throw new Error(r.status)
+        const d = await r.json()
+        saved[name] = d.docs?.[0]?.key?.replace('/authors/', '') || null
+        try { localStorage.setItem(STORE, JSON.stringify(saved)) } catch {}
+        return olResult(saved[name])
+      } catch {
+        found.delete(name)
+        return {}
+      }
+    }))
   }
   return found.get(name)
 }

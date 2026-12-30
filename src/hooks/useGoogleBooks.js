@@ -66,7 +66,8 @@ async function searchOpenLibrary(q, type) {
   const param = type === 'author' ? 'author' : type === 'isbn' ? 'isbn' : 'title'
   try {
     const res = await fetch(
-      `https://openlibrary.org/search.json?${param}=${encodeURIComponent(q)}&limit=20&fields=${OL_FIELDS}`
+      `https://openlibrary.org/search.json?${param}=${encodeURIComponent(q)}&limit=20&fields=${OL_FIELDS}`,
+      AbortSignal.timeout ? { signal: AbortSignal.timeout(8000) } : {}
     )
     if (!res.ok) return null
     const data = await res.json()

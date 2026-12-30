@@ -43,11 +43,12 @@ export function AuthorDetailSheet({ author, uid, savedIds, onAddBook, onPhotoSav
   useEffect(() => {
     getGlobalAuthorPhoto(author.name).then(url => { if (url) setPhoto(url) })
 
-    async function load() {
+    async function loadBio() {
       // Bio desde OpenLibrary
       if (author.olid) {
         try {
-          const res  = await fetch(`https://openlibrary.org/authors/${author.olid}.json`)
+          const res  = await fetch(`https://openlibrary.org/authors/${author.olid}.json`,
+            AbortSignal.timeout ? { signal: AbortSignal.timeout(8000) } : {})
           const data = await res.json()
           const raw  = typeof data.bio === 'string' ? data.bio
                      : typeof data.bio?.value === 'string' ? data.bio.value : ''
@@ -61,6 +62,8 @@ export function AuthorDetailSheet({ author, uid, savedIds, onAddBook, onPhotoSav
           }
         } catch {}
       }
+    }
+    async function load() {
       // Libros: Google Books con reintento y, si falla, Open Library
       try {
         const found = await searchBooks(author.name, 'author')
@@ -77,6 +80,7 @@ export function AuthorDetailSheet({ author, uid, savedIds, onAddBook, onPhotoSav
       }
       setLoading(false)
     }
+    loadBio()
     load()
   }, [author.olid, author.name])
 
