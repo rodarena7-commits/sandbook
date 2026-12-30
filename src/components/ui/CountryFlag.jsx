@@ -17,7 +17,7 @@ export default function CountryFlag({ code }) {
       alt={name}
       title={name}
       onError={() => setFailed(true)}
-      className="inline-block w-6 h-4 ml-2 rounded-sm object-cover align-middle shadow-sm"
+      className="inline-block w-6 h-4 mx-1 rounded-sm object-cover align-middle shadow-sm"
     />
   )
 }

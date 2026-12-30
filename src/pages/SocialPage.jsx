@@ -9,6 +9,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useUsers } from '../hooks/useUsers'
 import { useFeed, feedAction } from '../hooks/useFeed'
 import AvatarActions from '../components/status/AvatarActions'
+import CountryFlag from '../components/ui/CountryFlag'
 import { timeAgo } from '../utils/timeAgo'
 import { usePosts } from '../hooks/usePosts'
 import { useBooks } from '../hooks/useBooks'
@@ -125,21 +126,22 @@ function ReaderRow({ user, isFollowing, onSelect, onToggleFollow, onMessage }) {
   }
   const avatar = <Avatar uid={user.uid} photoURL={user.photoURL} displayName={user.displayName} online={user.online} size="lg" />
   return (
-    <div className="flex items-center gap-3 bg-white rounded-2xl p-3 shadow-sm border border-slate-100">
+    <div className="flex flex-col items-center text-center bg-white rounded-2xl p-2 shadow-sm border border-slate-100 min-w-0">
       {user.photoURL
         ? <AvatarActions uid={user.uid} photoURL={user.photoURL} name={user.displayName}>{avatar}</AvatarActions>
         : <button onClick={() => onSelect(user)}>{avatar}</button>}
-      <button onClick={() => onSelect(user)} className="flex-1 min-w-0 text-left">
-        <p className="text-sm font-semibold text-slate-800 line-clamp-1">{user.displayName || t('soc_reader_default')}</p>
-        <p className="text-[10px] text-slate-400">{(user.followers || []).length} {t('soc_followers')}</p>
+      <button onClick={() => onSelect(user)} className="w-full mt-1.5">
+        <p className="text-xs font-semibold text-slate-800 line-clamp-1 break-all">{user.displayName || t('soc_reader_default')}</p>
+        <p className="h-4 flex items-center justify-center"><CountryFlag code={user.countryCode} /></p>
+        <p className="text-[10px] text-slate-400 line-clamp-1">{(user.followers || []).length} {t('soc_followers')}</p>
       </button>
       <button onClick={toggle} disabled={busy}
-        className={`px-3 py-2 rounded-full text-xs font-semibold flex-shrink-0 disabled:opacity-50 ${isFollowing ? 'bg-slate-100 text-slate-600' : 'bg-amber-500 text-white'}`}>
+        className={`w-full mt-1.5 py-1.5 rounded-full text-[11px] font-semibold truncate disabled:opacity-50 ${isFollowing ? 'bg-slate-100 text-slate-600' : 'bg-amber-500 text-white'}`}>
         {isFollowing ? t('up_following_btn') : t('up_follow')}
       </button>
       <button onClick={() => onMessage(user)} aria-label={t('up_message')}
-        className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center flex-shrink-0">
-        <MessageCircle size={16} />
+        className="w-full mt-1 py-1.5 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+        <MessageCircle size={14} />
       </button>
     </div>
   )
@@ -475,11 +477,14 @@ export default function SocialPage() {
               ) : (
                 <>
                   <p className="text-xs text-slate-400 font-medium px-1">{(readerQuery.trim() ? displayedReaders : readersByLastSeen).length} {t('soc_results')}</p>
+                  {/* Tantas columnas como entren: unas 14 en la compu, 3 en el celular */}
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2">
                   {(readerQuery.trim() ? displayedReaders : readersByLastSeen).map(u => (
                     <ReaderRow key={u.uid} user={u} isFollowing={followingSet.has(u.uid)} onSelect={setSelectedUser}
                       onToggleFollow={async () => { followingSet.has(u.uid) ? await unfollowUser(u.uid) : await followUser(u.uid) }}
                       onMessage={setChatTarget}/>
                   ))}
+                  </div>
                 </>
               )}
             </>
