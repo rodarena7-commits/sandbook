@@ -3,10 +3,14 @@ import {
   collection, getDocs,
   query, orderBy, limit,
 } from 'firebase/firestore'
-import { db } from '../firebase'
+import { db, auth } from '../firebase'
+import { cacheGet, cacheSet } from '../utils/localCache'
 
 const MAX_READERS = 60
 const MAX_ITEMS   = 60
+// La actividad de los demás se vuelve a pedir como mucho cada 10 minutos
+const FRESH_MS    = 10 * 60 * 1000
+let memory = null
 
 // Momento de la actividad: cuando agregó el libro o cuando le puso me gusta (lo más nuevo)
 function activityAt(book) {
@@ -31,7 +35,8 @@ export function useFeed() {
   const [loaded, setLoaded]   = useState(false)
 
   // users: la lista que la pantalla ya tiene cargada (así no se vuelve a leer)
-  const load = useCallback(async (users) => {
+  // force: el botón de actualizar vuelve a pedir todo
+  const load = useCallback(async (users, force = false) => {
     setLoading(true)
 
     try {
@@ -40,9 +45,17 @@ export function useFeed() {
         .sort((a, b) => (b.lastSeen?.seconds || 0) - (a.lastSeen?.seconds || 0))
         .slice(0, MAX_READERS)
 
-      const all = []
+      const saved = memory || await cacheGet('feed')
+      const fresh = !force && saved && Date.now() - saved.at < FRESH_MS
+      const byUid = new Map(readers.map(r => [r.uid, r]))
+      const me = auth.currentUser?.uid
+      // Lo propio se pide siempre (son pocas lecturas) para verlo al instante
+      const all = fresh
+        ? saved.items.filter(i => i.uid !== me && byUid.has(i.uid)).map(i => ({ ...i, user: byUid.get(i.uid) }))
+        : []
+      const pending = fresh ? readers.filter(r => r.uid === me) : readers
 
-      await Promise.all(readers.map(async profile => {
+      await Promise.all(pending.map(async profile => {
         const myBooks = collection(db, 'users', profile.uid, 'myBooks')
         try {
           const snaps = await Promise.all([
@@ -64,6 +77,16 @@ export function useFeed() {
 
       all.sort((a, b) => b.at.localeCompare(a.at))
       setItems(all.slice(0, MAX_ITEMS))
+      if (!fresh && all.length) {
+        memory = {
+          at: Date.now(),
+          items: all.slice(0, MAX_ITEMS).map(({ key, user, book, at }) => {
+            const { privateNotes, ...shared } = book
+            return { key, uid: user.uid, book: shared, at }
+          }),
+        }
+        cacheSet('feed', memory)
+      }
     } catch (e) {
       setItems([])
     } finally {

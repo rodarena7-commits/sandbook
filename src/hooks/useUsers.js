@@ -5,6 +5,7 @@ import {
   query, where, orderBy, limit, startAt, endAt,
 } from 'firebase/firestore'
 import { db } from '../firebase'
+import { cachedUser, refreshUser } from '../utils/userDirectory'
 
 export function useUsers(myUid, myProfile, setProfile) {
   const [searchResults, setSearchResults] = useState([])
@@ -45,8 +46,13 @@ export function useUsers(myUid, myProfile, setProfile) {
 
     setFollowingLoading(true)
     try {
-      const docs = await Promise.all(uids.map(uid => getDoc(doc(db, 'users', uid))))
-      const users = docs.filter(d => d.exists()).map(d => ({ uid: d.id, ...d.data() }))
+      // Los que ya están en la lista compartida no se vuelven a leer
+      const users = (await Promise.all(uids.map(async uid => {
+        const known = cachedUser(uid)
+        if (known) return known
+        const d = await getDoc(doc(db, 'users', uid))
+        return d.exists() ? { uid: d.id, ...d.data() } : null
+      }))).filter(Boolean)
 
       // Load current book for each user
       const withBooks = await Promise.all(users.map(async u => {
@@ -103,6 +109,7 @@ export function useUsers(myUid, myProfile, setProfile) {
       updateDoc(doc(db, 'users', theirUid), { followers: arrayUnion(myUid) }),
     ])
     setProfile(p => ({ ...p, following: [...(p?.following || []), theirUid] }))
+    refreshUser(theirUid)
   }
 
   async function unfollowUser(theirUid) {
@@ -112,6 +119,7 @@ export function useUsers(myUid, myProfile, setProfile) {
     ])
     setProfile(p => ({ ...p, following: (p?.following || []).filter(u => u !== theirUid) }))
     setFollowingUsers(prev => prev.filter(u => u.uid !== theirUid))
+    refreshUser(theirUid)
   }
 
   return {

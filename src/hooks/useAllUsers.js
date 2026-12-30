@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
-import { collection, onSnapshot, query, limit } from 'firebase/firestore'
-import { db } from '../firebase'
+import { watchUsers } from '../utils/userDirectory'
 
 const ONLINE_THRESHOLD_MS = 3 * 60 * 1000 // 3 minutos
 
@@ -19,16 +18,14 @@ export function useAllUsers(myUid) {
 
   useEffect(() => {
     if (!myUid) return
-    const q = query(collection(db, 'users'), limit(1000))
-    const unsub = onSnapshot(q, snap => {
+    return watchUsers(myUid, (all, ready) => {
       setUsers(
-        snap.docs
-          .map(d => ({ uid: d.id, ...d.data(), online: isUserOnline(d.data()) }))
+        all
+          .map(u => ({ ...u, online: isUserOnline(u) }))
           .filter(u => u.uid !== myUid)
       )
-      setLoading(false)
+      if (ready) setLoading(false)
     })
-    return unsub
   }, [myUid])
 
   return { users, loading }

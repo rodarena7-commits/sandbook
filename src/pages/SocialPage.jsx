@@ -251,7 +251,7 @@ export default function SocialPage() {
   const { books, addBook } = useBooks(user?.uid)
   const { canMessage, sendMessage } = useConversations(user?.uid)
   const { users: allUsers, loading: allUsersLoading } = useAllUsers(user?.uid)
-  const loadFeed = () => loadActivity(profile ? [...allUsers, { ...profile, uid: user.uid }] : allUsers)
+  const loadFeed = (force) => loadActivity(profile ? [...allUsers, { ...profile, uid: user.uid }] : allUsers, force === true)
   const readersByLastSeen = useMemo(() => [...allUsers].sort((a, b) => getLastSeenMs(b) - getLastSeenMs(a)), [allUsers])
 
   const { authors, loading: authorsLoading, query: authorQuery, setQuery: setAuthorQuery, search: searchAuthor, clear: clearAuthor } = useAuthorSearch()
@@ -455,7 +455,7 @@ export default function SocialPage() {
             <>
               <div className="flex items-center justify-between">
                 <p className="text-xs text-slate-400 font-medium">{t('soc_following_activity')}</p>
-                <button onClick={loadFeed} className="text-slate-300 hover:text-amber-500 transition-colors"><RefreshCw size={13}/></button>
+                <button onClick={() => loadFeed(true)} className="text-slate-300 hover:text-amber-500 transition-colors"><RefreshCw size={13}/></button>
               </div>
               {timeline.map(({ post, item }) => post ? (
                 <PostCard key={post.id} post={post} myUid={user?.uid}
