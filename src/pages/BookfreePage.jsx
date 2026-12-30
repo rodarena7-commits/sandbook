@@ -134,7 +134,6 @@ export default function BookfreePage() {
   const { results, loading, error, query, setQuery, search, clear, featured, featuredLoading, loadFeatured } = useFreeBooks()
   const { books, addBook, removeBook } = useBooks(user?.uid)
   const [activeSources, setActiveSources] = useState(SOURCES.map(s => s.key))
-  const [kidsOnly, setKidsOnly]         = useState(false)
   const [viewerBook, setViewerBook]     = useState(null)
   const [resolvingId, setResolvingId]   = useState(null)
   const [downloadingId, setDownloadingId] = useState(null)
@@ -145,11 +144,11 @@ export default function BookfreePage() {
     [books]
   )
 
-  useEffect(() => { loadFeatured(kidsOnly) }, [loadFeatured, kidsOnly])
+  useEffect(() => { loadFeatured() }, [loadFeatured])
 
   function handleSubmit(e) {
     e.preventDefault()
-    search(query, activeSources, kidsOnly)
+    search(query, activeSources)
     inputRef.current?.blur()
   }
 
@@ -159,24 +158,11 @@ export default function BookfreePage() {
   }
 
   function toggleSource(key) {
-    if (kidsOnly && key === 'archive') return // Internet Archive no participa del modo Kids
     setActiveSources(prev => {
       const next = prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
       const finalSources = next.length ? next : [key]
-      if (query.trim()) search(query, finalSources, kidsOnly)
+      if (query.trim()) search(query, finalSources)
       return finalSources
-    })
-  }
-
-  function toggleKids() {
-    setKidsOnly(prev => {
-      const next = !prev
-      // Al activar Kids, Internet Archive se saca de los resultados (ver useFreeBooks).
-      const sources = next ? activeSources.filter(s => s !== 'archive') : activeSources
-      if (next && sources.length === 0) sources.push('google')
-      setActiveSources(sources)
-      if (query.trim()) search(query, sources, next)
-      return next
     })
   }
 
@@ -250,16 +236,14 @@ export default function BookfreePage() {
         </div>
 
         {/* Source filter chips */}
-        <div data-tour="free-sources" className="flex gap-1.5 mb-2">
+        <div data-tour="free-sources" className="flex gap-1.5 mb-3">
           {SOURCES.map(s => {
-            const disabledByKids = kidsOnly && s.key === 'archive'
             return (
               <button
                 key={s.key}
                 onClick={() => toggleSource(s.key)}
-                disabled={disabledByKids}
-                className={`flex-1 py-1.5 rounded-full text-[11px] font-semibold transition-all disabled:opacity-30 ${
-                  activeSources.includes(s.key) && !disabledByKids
+                className={`flex-1 py-1.5 rounded-full text-[11px] font-semibold transition-all ${
+                  activeSources.includes(s.key)
                     ? 'bg-rose-500 text-white shadow-sm'
                     : 'bg-slate-100 text-slate-500'
                 }`}
@@ -268,21 +252,6 @@ export default function BookfreePage() {
               </button>
             )
           })}
-        </div>
-
-        {/* Filtro Kids */}
-        <div className="flex mb-3">
-          <button
-            data-tour="free-kids"
-            onClick={toggleKids}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all ${
-              kidsOnly
-                ? 'bg-emerald-500 text-white shadow-sm'
-                : 'bg-emerald-50 text-emerald-600 border border-emerald-100'
-            }`}
-          >
-            🧒 {t('bookfree_kids')}
-          </button>
         </div>
 
         {/* Search bar */}

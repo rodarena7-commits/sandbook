@@ -26,7 +26,6 @@ export const TOURS = {
 
   bookfree: [
     step('free_sources', 'free-sources'),
-    step('free_kids', 'free-kids'),
     step('free_search', 'free-search'),
   ],
 
