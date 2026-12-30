@@ -4,10 +4,12 @@ import {
   ChevronRight, RefreshCw, Plus, MessageCircle,
   Feather, ShieldCheck, User, FileText, Repeat2,
   Trash2, ArrowDown, ArrowUp,
+  Heart,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useUsers } from '../hooks/useUsers'
 import { useFeed, feedAction } from '../hooks/useFeed'
+import { useBookLikes } from '../hooks/useBookLikes'
 import AvatarActions from '../components/status/AvatarActions'
 import LibraryAuthors from '../components/social/LibraryAuthors'
 import CountryFlag from '../components/ui/CountryFlag'
@@ -64,6 +66,19 @@ function Avatar({ uid, photoURL, displayName, size = 'md', online = false }) {
   )
 }
 
+// ── Me gusta del libro (el mismo que en el perfil) ─────────
+function FeedLikeButton({ bookId, ownerUid }) {
+  const { user } = useAuth()
+  const { count, liked, loading, toggle } = useBookLikes(bookId, ownerUid, user?.uid)
+  return (
+    <button onClick={toggle} disabled={loading || !user} aria-label="Me gusta" aria-pressed={liked}
+      className={`ml-auto flex items-center gap-1 px-3 py-2 rounded-full flex-shrink-0 transition-all active:scale-110 ${liked ? 'bg-red-50 text-red-500' : 'bg-slate-100 text-slate-400'}`}>
+      <Heart size={18} fill={liked ? 'currentColor' : 'none'} />
+      {count > 0 && <span className="text-xs font-semibold">{count}</span>}
+    </button>
+  )
+}
+
 // ── Feed Item ──────────────────────────────────────────────
 function FeedItem({ item, onUserPress }) {
   const { t, language } = useAuth()
@@ -89,6 +104,7 @@ function FeedItem({ item, onUserPress }) {
           {item.book.authors?.[0] && <p className="text-xs text-slate-400 line-clamp-1">{item.book.authors[0]}</p>}
           {item.book.review && <p className="text-xs text-slate-500 italic mt-1 line-clamp-2">"{item.book.review}"</p>}
         </div>
+        <FeedLikeButton bookId={item.book.bookId || item.book.id} ownerUid={item.user.uid} />
       </div>
     </div>
   )
