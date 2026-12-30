@@ -12,6 +12,7 @@ export function useBookStats(bookId) {
       setStats({
         likes:     d.likes     || 0,
         readers:   d.readers   || 0,
+        views:     d.views     || 0,
         likedBy:   d.likedBy   || [],
         readingBy: d.readingBy || [],
       })

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookOpen, Star, Trash2, ChevronDown, ThumbsUp, ThumbsDown, User, Pencil, Bookmark, Share2, Heart, Users } from 'lucide-react'
+import { BookOpen, Star, Trash2, ChevronDown, ThumbsUp, ThumbsDown, User, Pencil, Bookmark, Share2, Heart, Users, Eye } from 'lucide-react'
 import { Capacitor } from '@capacitor/core'
 import { Share } from '@capacitor/share'
 import BookCoverUpload from './BookCoverUpload'
@@ -226,9 +226,14 @@ export default function BookCard({ book, onStatusChange, onToggleFavorite, onRem
             {likedBy.length > 0 && <span className="font-semibold">{likedBy.length}</span>}
           </button>
 
+          <span className="ml-auto flex items-center gap-0.5 text-[9px] text-slate-400" title="Visualizaciones" aria-label="Visualizaciones">
+            <Eye size={9} />
+            <span className="font-semibold">{stats?.views || 0}</span>
+          </span>
+
           <button
             onClick={e => { e.stopPropagation(); setShowReaders(true) }}
-            className="ml-auto flex items-center gap-0.5 px-1 py-0.5 rounded-full text-[9px] text-slate-400 hover:text-green-600"
+            className="flex items-center gap-0.5 px-1 py-0.5 rounded-full text-[9px] text-slate-400 hover:text-green-600"
             title={t('book_who_reading')}
           >
             {readingBy.length > 0 && <span className="font-semibold">{readingBy.length}</span>}

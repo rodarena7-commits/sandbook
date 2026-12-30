@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback } from 'react'
-import { X, Star, BookOpen, ChevronDown, Trash2, ZoomIn, Send, User, ThumbsUp, Users, ImagePlus, CalendarDays, Loader2, Upload, ShoppingCart, ExternalLink, Heart, Lock, Save, FileText, Pencil, Check } from 'lucide-react'
+import { X, Star, BookOpen, ChevronDown, Trash2, ZoomIn, Send, User, ThumbsUp, Users, ImagePlus, CalendarDays, Loader2, Upload, ShoppingCart, ExternalLink, Heart, Lock, Save, FileText, Pencil, Check, Eye } from 'lucide-react'
 import { useAuthorBooks } from '../../hooks/useAuthorBooks'
 import { doc, updateDoc, setDoc } from 'firebase/firestore'
 import { db } from '../../firebase'
 import { useAuth } from '../../contexts/AuthContext'
 import { useBookReviews } from '../../hooks/useBookReviews'
 import { useAuthor } from '../../hooks/useAuthor'
-import { useBookStats } from '../../hooks/useBookStats'
+import { useBookStats, incrementBookStat } from '../../hooks/useBookStats'
 import ImagePickerSheet from '../ui/ImagePickerSheet'
 import CreatePlanSheet from './CreatePlanSheet'
 import CoReaderPickerSheet from './CoReaderPickerSheet'
@@ -465,6 +465,11 @@ export default function BookDetailSheet({
   const cover = customThumb || largeCover(book.thumbnail) || globalCover
   const isLibrary = !!onStatusChange
   const stats = useBookStats(book.bookId)
+
+  // Cada vez que alguien abre un libro suma una visualización
+  useEffect(() => {
+    incrementBookStat(book.bookId, 'views', 1).catch(() => {})
+  }, [book.bookId])
   const { posts: bookPosts } = useBookPosts(book.bookId)
 
   async function handleRating(n) {
@@ -578,6 +583,11 @@ export default function BookDetailSheet({
                   </div>
 
                   {/* Global stats */}
+                  {stats?.views > 0 && (
+                    <p className="flex items-center gap-1 text-[11px] text-slate-500 mt-1">
+                      <Eye size={12} /> {stats.views} {stats.views === 1 ? 'visualización' : 'visualizaciones'}
+                    </p>
+                  )}
                   {stats && (stats.likes > 0 || stats.readers > 0) && (
                     <div className="flex gap-3 mt-2">
                       {stats.likes > 0 && (

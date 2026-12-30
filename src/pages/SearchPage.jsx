@@ -1,5 +1,6 @@
+import { useBookStats } from '../hooks/useBookStats'
 import { useState, useRef, useEffect } from 'react'
-import { Search, X, BookOpen, Plus, Check, Loader2, Camera, Star, ThumbsUp, ThumbsDown, CalendarDays, ExternalLink, ShoppingCart } from 'lucide-react'
+import { Search, X, BookOpen, Plus, Check, Loader2, Camera, Star, ThumbsUp, ThumbsDown, CalendarDays, ExternalLink, ShoppingCart, Eye } from 'lucide-react'
 import { useMercadoLibrePrice } from '../hooks/useMercadoLibrePrice'
 import { useBuscaLibrePrice } from '../hooks/useBuscaLibrePrice'
 import { doc, setDoc } from 'firebase/firestore'
@@ -31,6 +32,7 @@ function SearchResultItem({ book, savedBook, uid, onView, onAddPress }) {
   const { t } = useAuth()
   const [isFav, setIsFav] = useState(savedBook?.isFavorite || false)
   const [reaction, setReaction] = useState(savedBook?.myReaction || null)
+  const stats = useBookStats(book.bookId)
   const { mlPrice, mlLoading, mlUrl } = useMercadoLibrePrice(book)
   const { blPrice, blLoading, blUrl } = useBuscaLibrePrice(book)
   // Si Google Books no trae portada, usa la que alguien subió a bookCovers/{bookId}
@@ -79,6 +81,9 @@ function SearchResultItem({ book, savedBook, uid, onView, onAddPress }) {
           {book.publishedDate && (
             <p className="text-[10px] text-slate-300 mt-0.5">{book.publishedDate.slice(0, 4)}</p>
           )}
+          <p className="flex items-center gap-1 text-[10px] text-slate-400 mt-0.5">
+            <Eye size={11} /> {stats?.views || 0} {stats?.views === 1 ? 'visualización' : 'visualizaciones'}
+          </p>
           {book.description && (
             <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">{book.description}</p>
           )}
