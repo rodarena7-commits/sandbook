@@ -139,7 +139,7 @@ export default {
   soc_first_post: "Pubblica tu per primo!",
   soc_publish_now: "Pubblica ora",
   soc_recent_posts: "Post recenti",
-  soc_following_activity: "Attività dei lettori che segui",
+  soc_following_activity: "Attività dei lettori",
   soc_find_reader: "Cerca un lettore",
   soc_find_reader_desc: "Scrivi un nome e trova altri lettori",
   soc_no_results_for: "Nessun risultato per",

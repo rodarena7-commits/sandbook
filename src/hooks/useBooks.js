@@ -76,7 +76,7 @@ export function useBooks(uid) {
   async function updateReaction(uid, bookId, newReaction) {
     const old = booksRef.current.find(b => b.bookId === bookId)
     const prev = old?.myReaction || null
-    await updateDoc(doc(db, 'users', uid, 'myBooks', bookId), { myReaction: newReaction })
+    await updateDoc(doc(db, 'users', uid, 'myBooks', bookId), { myReaction: newReaction, myReactionAt: newReaction === 'like' ? new Date().toISOString() : null })
     if (prev === newReaction) return
     if (newReaction === 'like') { await incrementBookStat(bookId, 'likes', 1); await setBookRoster(bookId, 'likedBy', uid, true) }
     if (prev === 'like')       { await incrementBookStat(bookId, 'likes', -1); await setBookRoster(bookId, 'likedBy', uid, false) }

@@ -139,7 +139,7 @@ export default {
   soc_first_post: "来发布第一条动态吧！",
   soc_publish_now: "立即发布",
   soc_recent_posts: "最新动态",
-  soc_following_activity: "你关注的读者的动态",
+  soc_following_activity: "读者动态",
   soc_find_reader: "搜索读者",
   soc_find_reader_desc: "输入名字，找到其他读者",
   soc_no_results_for: "没有找到",

@@ -120,7 +120,7 @@ export default function ZoomableImage({ src, onZoomChange }) {
         alt=""
         referrerPolicy="no-referrer"
         draggable={false}
-        className="max-w-full max-h-full object-contain select-none"
+        className="w-full h-full object-contain select-none"
         style={{
           transform: `translate(${t.x}px, ${t.y}px) scale(${t.scale})`,
           transition: gesture.current ? 'none' : 'transform 0.15s ease-out',

@@ -139,7 +139,7 @@ export default {
   soc_first_post: "Teile als Erstes einen Beitrag!",
   soc_publish_now: "Jetzt posten",
   soc_recent_posts: "Neueste Beiträge",
-  soc_following_activity: "Aktivität der Leser, denen du folgst",
+  soc_following_activity: "Aktivität der Leser",
   soc_find_reader: "Leser suchen",
   soc_find_reader_desc: "Gib einen Namen ein und finde andere Leser",
   soc_no_results_for: "Keine Ergebnisse für",

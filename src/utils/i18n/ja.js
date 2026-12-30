@@ -139,7 +139,7 @@ export default {
   soc_first_post: "最初の投稿をしてみましょう！",
   soc_publish_now: "今すぐ投稿",
   soc_recent_posts: "最近の投稿",
-  soc_following_activity: "フォロー中の読者のアクティビティ",
+  soc_following_activity: "読者のアクティビティ",
   soc_find_reader: "読者を探す",
   soc_find_reader_desc: "名前を入力して他の読者を見つけましょう",
   soc_no_results_for: "該当なし：",

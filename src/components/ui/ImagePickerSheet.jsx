@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext'
 
 // Comprime y devuelve base64 para guardar directo en Firestore (sin Firebase Storage).
 // max 800px, JPEG 75% → ~80-180KB como base64 → bien bajo el límite de 1MB de Firestore.
-export function compressToBase64(file, maxPx = 800, quality = 0.75) {
+export function compressToBase64(file, maxPx = 1080, quality = 0.8) {
   return new Promise(resolve => {
     const img = new window.Image()
     const blobUrl = URL.createObjectURL(file)

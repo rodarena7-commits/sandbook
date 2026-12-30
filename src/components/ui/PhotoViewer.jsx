@@ -11,6 +11,9 @@ function dateLabel(ts, locale) {
   return new Date(ms).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
+// Las fotos de Google vienen en miniatura (=s96-c): se pide la grande
+const bigPhoto = url => url.includes('googleusercontent.com') ? url.replace(/=s\d+(-c)?$/, '=s1024-c') : url
+
 // Foto de perfil en pantalla completa, con las anteriores (flechas o deslizando).
 // canDelete: el dueño del perfil puede borrar fotos viejas de su historial.
 export default function PhotoViewer({ uid, currentUrl, name, canDelete = false, onClose }) {
@@ -91,7 +94,7 @@ export default function PhotoViewer({ uid, currentUrl, name, canDelete = false, 
 
       <div className="flex-1 relative flex items-center justify-center px-2 min-h-0">
         {photo ? (
-          <ZoomableImage src={photo.url} onZoomChange={setZoomed} />
+          <ZoomableImage src={bigPhoto(photo.url)} onZoomChange={setZoomed} />
         ) : (
           <p className="text-white/50 text-sm">{t('ph_none')}</p>
         )}

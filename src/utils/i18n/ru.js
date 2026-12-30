@@ -139,7 +139,7 @@ export default {
   soc_first_post: "Станьте первым, кто что-то опубликует!",
   soc_publish_now: "Опубликовать сейчас",
   soc_recent_posts: "Последние публикации",
-  soc_following_activity: "Активность читателей, на которых вы подписаны",
+  soc_following_activity: "Активность читателей",
   soc_find_reader: "Найти читателя",
   soc_find_reader_desc: "Введите имя и найдите других читателей",
   soc_no_results_for: "Ничего не найдено по запросу",

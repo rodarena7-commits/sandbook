@@ -139,7 +139,7 @@ export default {
   soc_first_post: "सबसे पहले पोस्ट करें!",
   soc_publish_now: "अभी पोस्ट करें",
   soc_recent_posts: "हाल की पोस्ट",
-  soc_following_activity: "आप जिन पाठकों को फ़ॉलो करते हैं उनकी गतिविधि",
+  soc_following_activity: "पाठकों की गतिविधि",
   soc_find_reader: "पाठक खोजें",
   soc_find_reader_desc: "नाम लिखें और दूसरे पाठकों को ढूँढें",
   soc_no_results_for: "इसके लिए कोई परिणाम नहीं:",

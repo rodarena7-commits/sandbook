@@ -107,8 +107,8 @@ export default function SettingsSheet({ profile, uid, onUpdate, onClose }) {
             <Toggle
               value={showLibrary}
               onChange={v => handleToggle('showLibrary', v, setShowLibrary)}
-              label={t('set_show_library')}
-              description={t('set_show_library_d')}
+              label={t(showLibrary ? 'set_library_public' : 'set_library_private')}
+              description={t(showLibrary ? 'set_library_public_d' : 'set_library_private_d')}
               icon={showLibrary ? Eye : EyeOff}
             />
             <Toggle

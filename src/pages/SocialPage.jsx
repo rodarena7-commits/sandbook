@@ -64,7 +64,7 @@ function Avatar({ uid, photoURL, displayName, size = 'md', online = false }) {
 // ── Feed Item ──────────────────────────────────────────────
 function FeedItem({ item, onUserPress }) {
   const { t, language } = useAuth()
-  const added = item.book.addedAt ? { seconds: new Date(item.book.addedAt).getTime() / 1000 } : null
+  const added = item.at ? { seconds: new Date(item.at).getTime() / 1000 } : null
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
       <button onClick={() => onUserPress(item.user)}
@@ -198,7 +198,7 @@ export default function SocialPage() {
           getUserBooks, followUser, unfollowUser } = useUsers(user?.uid, profile, setProfile)
 
   const followingUids = profile?.following || []
-  const { items: feedItems, loading: feedLoading, loaded: feedLoaded, load: loadFeed } = useFeed(user?.uid, followingUids)
+  const { items: feedItems, loading: feedLoading, loaded: feedLoaded, load: loadFeed } = useFeed()
   const { posts, loading: postsLoading, createPost, updatePost, repostPost, toggleLike, deletePost } = usePosts()
   const { books } = useBooks(user?.uid)
   const { canMessage, sendMessage } = useConversations(user?.uid)
@@ -282,6 +282,12 @@ export default function SocialPage() {
   useEffect(() => {
     if (activeTab === 'feed') loadFeed()
   }, [followingUids.length])
+
+  // El feed mezcla publicaciones y actividad de libros, lo más nuevo primero
+  const timeline = [
+    ...posts.map(post => ({ post, time: post.createdAt?.toMillis?.() || (post.createdAt?.seconds || 0) * 1000 || Date.now() })),
+    ...feedItems.map(item => ({ item, time: Date.parse(item.at) || 0 })),
+  ].sort((a, b) => b.time - a.time)
 
   function handleAuthorSearch(e) {
     e.preventDefault()
@@ -384,7 +390,7 @@ export default function SocialPage() {
         <div className="px-4 py-4 flex flex-col gap-3">
           {postsLoading && <div className="flex justify-center py-16"><Loader2 size={28} className="animate-spin text-amber-400"/></div>}
 
-          {!postsLoading && posts.length===0 && (
+          {!postsLoading && feedLoaded && timeline.length===0 && (
             <div className="flex flex-col items-center justify-center py-16 text-center text-slate-400">
               <p className="text-5xl mb-4">✍️</p>
               <p className="font-semibold text-slate-500">{t('soc_no_posts')}</p>
@@ -396,12 +402,13 @@ export default function SocialPage() {
             </div>
           )}
 
-          {!postsLoading && posts.length>0 && (
+          {!postsLoading && timeline.length>0 && (
             <>
               <div className="flex items-center justify-between">
-                <p className="text-xs text-slate-400 font-medium">{t('soc_recent_posts')}</p>
+                <p className="text-xs text-slate-400 font-medium">{t('soc_following_activity')}</p>
+                <button onClick={loadFeed} className="text-slate-300 hover:text-amber-500 transition-colors"><RefreshCw size={13}/></button>
               </div>
-              {posts.map(post => (
+              {timeline.map(({ post, item }) => post ? (
                 <PostCard key={post.id} post={post} myUid={user?.uid}
                   authorUser={userStreakMap[post.uid]}
                   onLike={(postId,liked)=>toggleLike(postId,user.uid,liked)}
@@ -411,17 +418,7 @@ export default function SocialPage() {
                   onRepost={p => repostPost(user.uid, profile, p)}
                   onSendToUser={p => setSendPostTarget({ post: p, users: followingUsers })}
                 />
-              ))}
-            </>
-          )}
-
-          {feedLoaded && feedItems.length>0 && (
-            <>
-              <div className="flex items-center justify-between mt-2">
-                <p className="text-xs text-slate-400 font-medium">{t('soc_following_activity')}</p>
-                <button onClick={loadFeed} className="text-slate-300 hover:text-amber-500 transition-colors"><RefreshCw size={13}/></button>
-              </div>
-              {feedItems.slice(0,10).map(item => (
+              ) : (
                 <FeedItem key={item.key} item={item} onUserPress={setSelectedUser}/>
               ))}
             </>

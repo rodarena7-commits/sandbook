@@ -52,7 +52,7 @@ function SearchResultItem({ book, savedBook, uid, onView, onAddPress }) {
     const next = reaction === type ? null : type
     setReaction(next)
     if (savedBook) {
-      await setDoc(doc(db, 'users', uid, 'myBooks', book.bookId), { myReaction: next }, { merge: true })
+      await setDoc(doc(db, 'users', uid, 'myBooks', book.bookId), { myReaction: next, myReactionAt: next === 'like' ? new Date().toISOString() : null }, { merge: true })
     } else {
       await setDoc(doc(db, 'bookReactions', book.bookId, 'votes', uid), { reaction: next }, { merge: true })
     }

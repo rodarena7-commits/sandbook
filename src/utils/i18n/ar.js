@@ -139,7 +139,7 @@ export default {
   soc_first_post: "كن أول من ينشر!",
   soc_publish_now: "انشر الآن",
   soc_recent_posts: "أحدث المنشورات",
-  soc_following_activity: "نشاط القرّاء الذين تتابعهم",
+  soc_following_activity: "نشاط القرّاء",
   soc_find_reader: "ابحث عن قارئ",
   soc_find_reader_desc: "اكتب الاسم واعثر على قرّاء آخرين",
   soc_no_results_for: "لا توجد نتائج لـ",
