@@ -9,6 +9,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useUsers } from '../hooks/useUsers'
 import { useFeed, feedAction } from '../hooks/useFeed'
 import AvatarActions from '../components/status/AvatarActions'
+import LibraryAuthors from '../components/social/LibraryAuthors'
 import CountryFlag from '../components/ui/CountryFlag'
 import { timeAgo } from '../utils/timeAgo'
 import { usePosts } from '../hooks/usePosts'
@@ -233,7 +234,7 @@ export default function SocialPage() {
   const followingUids = profile?.following || []
   const { items: feedItems, loading: feedLoading, loaded: feedLoaded, load: loadActivity } = useFeed()
   const { posts, loading: postsLoading, createPost, updatePost, repostPost, toggleLike, deletePost } = usePosts()
-  const { books } = useBooks(user?.uid)
+  const { books, addBook } = useBooks(user?.uid)
   const { canMessage, sendMessage } = useConversations(user?.uid)
   const { users: allUsers, loading: allUsersLoading } = useAllUsers(user?.uid)
   const loadFeed = () => loadActivity(profile ? [...allUsers, { ...profile, uid: user.uid }] : allUsers)
@@ -495,12 +496,11 @@ export default function SocialPage() {
             <>
               {authorsLoading && <div className="flex justify-center py-16"><Loader2 size={28} className="animate-spin text-amber-400"/></div>}
 
-              {!authorsLoading && authors.length===0 && !authorQuery && (
-                <div className="flex flex-col items-center justify-center py-24 text-center text-slate-400">
-                  <Feather size={44} className="mb-4 text-slate-200"/>
-                  <p className="font-semibold text-slate-500">{t('soc_find_writer')}</p>
-                  <p className="text-xs mt-1">{t('soc_find_writer_desc')}</p>
-                </div>
+              {/* Sin búsqueda: los autores de los libros de mi biblioteca (al escribir, se filtran) */}
+              {!authorsLoading && authors.length===0 && (
+                <LibraryAuthors books={books} filter={authorQuery} favorites={favAuthors} uid={user?.uid} addBook={addBook}
+                  onToggleFav={(author, fav) => fav ? removeFavoriteAuthor(author.id || author.olid || author.name.replace(/\s+/g,'_').toLowerCase()) : addFavoriteAuthor(author)}
+                  onViewPosts={a => setAuthorPostsFilter(a.name)}/>
               )}
 
               {!authorsLoading && authors.length===0 && authorQuery && (

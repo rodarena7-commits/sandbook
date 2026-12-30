@@ -30,7 +30,7 @@ import { useUsers } from '../hooks/useUsers'
 
 
 // ── Sheet de detalle de autor: bio + carrusel de libros ───────────────
-function AuthorDetailSheet({ author, uid, savedIds, onAddBook, onPhotoSaved, onClose }) {
+export function AuthorDetailSheet({ author, uid, savedIds, onAddBook, onPhotoSaved, onClose }) {
   const { t } = useAuth()
   const [photo,       setPhoto]       = useState(author.photoUrl || null)
   const [bio,         setBio]         = useState(null)
