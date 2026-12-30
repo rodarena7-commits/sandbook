@@ -1,8 +1,8 @@
 import { useState, useCallback } from 'react'
 import { track } from '../utils/analytics'
 
-// Bookfree: busca y sugiere libros gratis y de dominio público en tres
-// catálogos legales (Internet Archive, Project Gutenberg y Google Books
+// Bookfree: busca y sugiere libros gratis y de dominio público en dos
+// catálogos legales (Internet Archive y Google Books
 // "free-ebooks"). Nunca se agregan fuentes que puedan devolver contenido
 // pirata.
 
@@ -26,27 +26,6 @@ function mapArchiveDoc(d) {
     pdfUrl: null,
     hasPdf,
     formatLabel: hasPdf ? 'PDF' : null,
-  }
-}
-
-function mapGutenbergBook(b) {
-  const formats = b.formats || {}
-  const pdfUrl  = formats['application/pdf'] || null
-  const epubUrl = formats['application/epub+zip'] || null
-  const htmlUrl = formats['text/html'] || formats['text/html; charset=utf-8'] || null
-  const cover   = Object.entries(formats).find(([k]) => k.startsWith('image/'))?.[1] || null
-  return {
-    id: `gb_${b.id}`,
-    source: 'gutenberg',
-    identifier: String(b.id),
-    title: b.title || 'Sin título',
-    authors: (b.authors || []).map(a => a.name),
-    year: '',
-    thumbnail: cover,
-    readUrl: pdfUrl || htmlUrl || `https://www.gutenberg.org/ebooks/${b.id}`,
-    pdfUrl,
-    hasPdf: !!pdfUrl,
-    formatLabel: pdfUrl ? 'PDF' : (epubUrl ? 'EPUB' : 'HTML'),
   }
 }
 
@@ -91,18 +70,8 @@ async function searchArchive(q, { kidsOnly } = {}) {
   return docs.filter(d => d.identifier).map(mapArchiveDoc)
 }
 
-async function searchGutenberg(q, { kidsOnly } = {}) {
-  const url =
-    `https://gutendex.com/books/?search=${encodeURIComponent(q)}` +
-    (kidsOnly ? '&topic=children' : '')
-  const res = await fetch(url)
-  if (!res.ok) throw new Error('gutenberg')
-  const data = await res.json()
-  return (data?.results || []).slice(0, 15).map(mapGutenbergBook)
-}
-
 async function searchGoogleFree(q, { kidsOnly } = {}) {
-  const query = kidsOnly ? `${q} subject:Juvenile` : q
+  const query = kidsOnly ? `${q} subject:"Juvenile Fiction"`.trim() : q
   const url =
     `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}` +
     `&filter=free-ebooks&maxResults=15${GOOGLE_API_KEY ? `&key=${GOOGLE_API_KEY}` : ''}`
@@ -114,48 +83,26 @@ async function searchGoogleFree(q, { kidsOnly } = {}) {
 
 const SEARCHERS = {
   archive:   searchArchive,
-  gutenberg: searchGutenberg,
   google:    searchGoogleFree,
 }
 
 // ── Destacados / más descargados (para no dejar la pantalla en blanco) ────
 async function loadFeaturedBooks(kidsOnly) {
-  const gutUrl1 = 'https://gutendex.com/books/' + (kidsOnly ? '?topic=children' : '')
-  const gutUrl2 = 'https://gutendex.com/books/' + (kidsOnly ? '?topic=children&page=2' : '?page=2')
+  // Modo Kids: sólo Google Books infantil (ver nota de seguridad en searchArchive).
+  if (kidsOnly) return searchGoogleFree('', { kidsOnly: true })
 
-  const [gutPage1, gutPage2, iaRes] = await Promise.allSettled([
-    fetch(gutUrl1).then(r => r.json()),
-    fetch(gutUrl2).then(r => r.json()),
-    // Internet Archive no participa del modo Kids: ver nota de seguridad en searchArchive.
-    kidsOnly ? Promise.resolve(null) : fetch(
-      // collection:(internetarchivebooks) + creator:* restringe a los escaneos
-      // catalogados de bibliotecas/universidades, evitando tanto subidas sueltas
-      // sin catalogar como resultados irrelevantes del texto completo.
-      'https://archive.org/advancedsearch.php?q=mediatype:(texts)+AND+collection:(internetarchivebooks)+AND+creator:*' +
-      '&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=format' +
-      '&sort[]=downloads+desc&rows=30&page=1&output=json'
-    ).then(r => r.json()),
-  ])
-
-  const gutItems = [
-    ...(gutPage1.status === 'fulfilled' ? gutPage1.value?.results || [] : []),
-    ...(gutPage2.status === 'fulfilled' ? gutPage2.value?.results || [] : []),
-  ].map(mapGutenbergBook)
-
-  const iaItems = iaRes.status === 'fulfilled' && iaRes.value
-    ? (iaRes.value?.response?.docs || [])
-        .filter(d => d.identifier && d.title && d.title.length > 3)
-        .map(mapArchiveDoc)
-    : []
-
-  // Intercala las dos fuentes para que el catálogo no sea todo de una sola
-  const merged = []
-  const max = Math.max(gutItems.length, iaItems.length)
-  for (let i = 0; i < max; i++) {
-    if (gutItems[i]) merged.push(gutItems[i])
-    if (iaItems[i]) merged.push(iaItems[i])
-  }
-  return merged
+  // collection:(internetarchivebooks) + creator:* restringe a los escaneos
+  // catalogados de bibliotecas/universidades, evitando tanto subidas sueltas
+  // sin catalogar como resultados irrelevantes del texto completo.
+  const res = await fetch(
+    'https://archive.org/advancedsearch.php?q=mediatype:(texts)+AND+collection:(internetarchivebooks)+AND+creator:*' +
+    '&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=format' +
+    '&sort[]=downloads+desc&rows=60&page=1&output=json'
+  )
+  const data = await res.json()
+  return (data?.response?.docs || [])
+    .filter(d => d.identifier && d.title && d.title.length > 3)
+    .map(mapArchiveDoc)
 }
 
 export function useFreeBooks() {

@@ -9,13 +9,11 @@ const PdfViewerSheet = lazy(() => import('../components/ui/PdfViewerSheet'))
 
 const SOURCES = [
   { key: 'archive',   labelKey: 'bookfree_source_archive' },
-  { key: 'gutenberg', labelKey: 'bookfree_source_gutenberg' },
   { key: 'google',    labelKey: 'bookfree_source_google' },
 ]
 
 const SOURCE_BADGE = {
   archive:   { label: 'Internet Archive', className: 'bg-sky-50 text-sky-700 border-sky-100' },
-  gutenberg: { label: 'Gutenberg',        className: 'bg-emerald-50 text-emerald-700 border-emerald-100' },
   google:    { label: 'Google Books',     className: 'bg-amber-50 text-amber-700 border-amber-100' },
 }
 
@@ -175,7 +173,7 @@ export default function BookfreePage() {
       const next = !prev
       // Al activar Kids, Internet Archive se saca de los resultados (ver useFreeBooks).
       const sources = next ? activeSources.filter(s => s !== 'archive') : activeSources
-      if (next && sources.length === 0) sources.push('gutenberg')
+      if (next && sources.length === 0) sources.push('google')
       setActiveSources(sources)
       if (query.trim()) search(query, sources, next)
       return next
