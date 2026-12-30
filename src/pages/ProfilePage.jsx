@@ -9,6 +9,7 @@ import { searchBooks } from '../hooks/useGoogleBooks'
 import ImagePickerSheet from '../components/ui/ImagePickerSheet'
 import AvatarActions from '../components/status/AvatarActions'
 import CountryFlag from '../components/ui/CountryFlag'
+import BookDetailSheet from '../components/books/BookDetailSheet'
 import StatusRing from '../components/status/StatusRing'
 import { savePhotoWithHistory } from '../hooks/usePhotoHistory'
 import { timeAgo as timeAgoText } from '../utils/timeAgo'
@@ -436,9 +437,10 @@ function NotificationItem({ notif, uid, onRead }) {
 }
 
 // ── Book Row ───────────────────────────────────────────────
-function BookRow({ book }) {
+function BookRow({ book, onOpen }) {
   return (
-    <div className="flex gap-3 items-center bg-slate-50 rounded-2xl px-3 py-2.5">
+    <button type="button" onClick={() => onOpen(book)}
+      className="w-full text-left flex gap-3 items-center bg-slate-50 rounded-2xl px-3 py-2.5 active:scale-[0.98] transition-all">
       {cleanThumbnail(book.customThumbnail || book.thumbnail) ? (
         <img src={cleanThumbnail(book.customThumbnail || book.thumbnail)} alt="" className="w-9 h-12 object-cover rounded-lg shadow-sm flex-shrink-0" />
       ) : (
@@ -457,7 +459,8 @@ function BookRow({ book }) {
           </div>
         )}
       </div>
-    </div>
+      <ChevronRight size={16} className="text-slate-300 flex-shrink-0" />
+    </button>
   )
 }
 
@@ -673,7 +676,8 @@ function PlanScreen({ books, uid, updateStatus, onClose }) {
 // ── Main Page ──────────────────────────────────────────────
 export default function ProfilePage({ onGoToPlan }) {
   const { user, profile, setProfile, logout, t } = useAuth()
-  const { books, updateStatus, addBook } = useBooks(user?.uid)
+  const { books, updateStatus, addBook, toggleFavorite, removeBook, saveReview, savePrivateNotes, setCoReader, removeCoReader, updateLoanedTo } = useBooks(user?.uid)
+  const [openBook, setOpenBook] = useState(null)
   const savedBookIds = useMemo(() => new Set(books.map(b => b.bookId)), [books])
   const { authors: favAuthors, updateAuthorPhoto } = useFavoriteAuthors(user?.uid)
   const { notifications, unreadCount, markRead, markAllRead } = useNotifications(user?.uid)
@@ -899,15 +903,34 @@ export default function ProfilePage({ onGoToPlan }) {
       {reading.length > 0 && (
         <div id="reading-plan-section" className="mx-4 mt-4">
           <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2 px-1">{t('prof_reading_now')}</p>
-          <div className="flex flex-col gap-2">{reading.map(b => <BookRow key={b.id} book={b} />)}</div>
+          <div className="flex flex-col gap-2">{reading.map(b => <BookRow key={b.id} book={b} onOpen={setOpenBook} />)}</div>
         </div>
       )}
 
       {recents.length > 0 && (
         <div className="mx-4 mt-4">
           <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2 px-1">{t('prof_last_read')}</p>
-          <div className="flex flex-col gap-2">{recents.map(b => <BookRow key={b.id} book={b} />)}</div>
+          <div className="flex flex-col gap-2">{recents.map(b => <BookRow key={b.id} book={b} onOpen={setOpenBook} />)}</div>
         </div>
+      )}
+
+      {/* El libro tocado, con la misma ventana que en la biblioteca */}
+      {openBook && (
+        <>
+          <div className="fixed inset-0 bg-black/40 z-40" onClick={() => setOpenBook(null)} />
+          <BookDetailSheet
+            book={books.find(b => b.bookId === openBook.bookId) || openBook}
+            onClose={() => setOpenBook(null)}
+            onStatusChange={(bookId, status) => updateStatus(user.uid, bookId, status)}
+            onToggleFavorite={(bookId, current) => toggleFavorite(user.uid, bookId, current)}
+            onSaveRating={(bookId, rating) => saveReview(user.uid, bookId, rating, '')}
+            onRemove={bookId => removeBook(user.uid, bookId)}
+            onSavePrivateNotes={savePrivateNotes}
+            onSetCoReader={(bookId, coReader) => setCoReader(user.uid, bookId, coReader)}
+            onRemoveCoReader={(bookId, coReaderUid) => removeCoReader(user.uid, bookId, coReaderUid)}
+            onUpdateLoanedTo={(bookId, name) => updateLoanedTo(user.uid, bookId, name)}
+          />
+        </>
       )}
 
       {/* Favorite authors */}
