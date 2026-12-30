@@ -5,7 +5,7 @@ import {
 } from 'firebase/firestore'
 import { db } from '../firebase'
 
-const MAX_READERS = 100
+const MAX_READERS = 60
 const MAX_ITEMS   = 60
 
 // Momento de la actividad: cuando agregó el libro o cuando le puso me gusta (lo más nuevo)
@@ -30,13 +30,12 @@ export function useFeed() {
   const [loading, setLoading] = useState(false)
   const [loaded, setLoaded]   = useState(false)
 
-  const load = useCallback(async () => {
+  // users: la lista que la pantalla ya tiene cargada (así no se vuelve a leer)
+  const load = useCallback(async (users) => {
     setLoading(true)
 
     try {
-      const usersSnap = await getDocs(query(collection(db, 'users'), limit(200)))
-      const readers = usersSnap.docs
-        .map(d => ({ uid: d.id, ...d.data() }))
+      const readers = users
         .filter(u => u.showLibrary !== false)
         .sort((a, b) => (b.lastSeen?.seconds || 0) - (a.lastSeen?.seconds || 0))
         .slice(0, MAX_READERS)

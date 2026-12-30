@@ -8,6 +8,7 @@ import {
 import { useAuth } from '../contexts/AuthContext'
 import { useUsers } from '../hooks/useUsers'
 import { useFeed, feedAction } from '../hooks/useFeed'
+import AvatarActions from '../components/status/AvatarActions'
 import { timeAgo } from '../utils/timeAgo'
 import { usePosts } from '../hooks/usePosts'
 import { useBooks } from '../hooks/useBooks'
@@ -114,6 +115,36 @@ function UserCard({ user, isFollowing, onSelect }) {
   )
 }
 
+// ── Lector en Descubrir: foto, seguir y mensaje ────────────
+function ReaderRow({ user, isFollowing, onSelect, onToggleFollow, onMessage }) {
+  const { t } = useAuth()
+  const [busy, setBusy] = useState(false)
+  async function toggle() {
+    setBusy(true)
+    try { await onToggleFollow() } finally { setBusy(false) }
+  }
+  const avatar = <Avatar uid={user.uid} photoURL={user.photoURL} displayName={user.displayName} online={user.online} size="lg" />
+  return (
+    <div className="flex items-center gap-3 bg-white rounded-2xl p-3 shadow-sm border border-slate-100">
+      {user.photoURL
+        ? <AvatarActions uid={user.uid} photoURL={user.photoURL} name={user.displayName}>{avatar}</AvatarActions>
+        : <button onClick={() => onSelect(user)}>{avatar}</button>}
+      <button onClick={() => onSelect(user)} className="flex-1 min-w-0 text-left">
+        <p className="text-sm font-semibold text-slate-800 line-clamp-1">{user.displayName || t('soc_reader_default')}</p>
+        <p className="text-[10px] text-slate-400">{(user.followers || []).length} {t('soc_followers')}</p>
+      </button>
+      <button onClick={toggle} disabled={busy}
+        className={`px-3 py-2 rounded-full text-xs font-semibold flex-shrink-0 disabled:opacity-50 ${isFollowing ? 'bg-slate-100 text-slate-600' : 'bg-amber-500 text-white'}`}>
+        {isFollowing ? t('up_following_btn') : t('up_follow')}
+      </button>
+      <button onClick={() => onMessage(user)} aria-label={t('up_message')}
+        className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center flex-shrink-0">
+        <MessageCircle size={16} />
+      </button>
+    </div>
+  )
+}
+
 // ── Admin User Row ─────────────────────────────────────────
 function getLastSeenMs(u) {
   if (u.online) return Date.now()
@@ -198,11 +229,13 @@ export default function SocialPage() {
           getUserBooks, followUser, unfollowUser } = useUsers(user?.uid, profile, setProfile)
 
   const followingUids = profile?.following || []
-  const { items: feedItems, loading: feedLoading, loaded: feedLoaded, load: loadFeed } = useFeed()
+  const { items: feedItems, loading: feedLoading, loaded: feedLoaded, load: loadActivity } = useFeed()
   const { posts, loading: postsLoading, createPost, updatePost, repostPost, toggleLike, deletePost } = usePosts()
   const { books } = useBooks(user?.uid)
   const { canMessage, sendMessage } = useConversations(user?.uid)
   const { users: allUsers, loading: allUsersLoading } = useAllUsers(user?.uid)
+  const loadFeed = () => loadActivity(profile ? [...allUsers, { ...profile, uid: user.uid }] : allUsers)
+  const readersByLastSeen = useMemo(() => [...allUsers].sort((a, b) => getLastSeenMs(b) - getLastSeenMs(a)), [allUsers])
 
   const { authors, loading: authorsLoading, query: authorQuery, setQuery: setAuthorQuery, search: searchAuthor, clear: clearAuthor } = useAuthorSearch()
   const { authors: favAuthors, addFavoriteAuthor, removeFavoriteAuthor, isFavorite: isAuthorFav } = useFavoriteAuthors(user?.uid)
@@ -275,13 +308,12 @@ export default function SocialPage() {
   }, [posts, adminPostsSort])
 
   useEffect(() => {
-    if (activeTab === 'feed' && !feedLoaded) loadFeed()
     if (activeTab === 'following') loadFollowing()
   }, [activeTab])
 
   useEffect(() => {
-    if (activeTab === 'feed') loadFeed()
-  }, [followingUids.length])
+    if (activeTab === 'feed' && !allUsersLoading) loadFeed()
+  }, [activeTab, allUsersLoading])
 
   // El feed mezcla publicaciones y actividad de libros, lo más nuevo primero
   const timeline = [
@@ -433,24 +465,20 @@ export default function SocialPage() {
           {/* Readers */}
           {discoverTab==='readers' && (
             <>
-              {!readerQuery.trim() ? (
-                <div className="flex flex-col items-center justify-center py-24 text-center text-slate-400">
-                  <Users size={44} className="mb-4 text-slate-200"/>
-                  <p className="font-semibold text-slate-500">{t('soc_find_reader')}</p>
-                  <p className="text-xs mt-1">{t('soc_find_reader_desc')}</p>
-                </div>
-              ) : allUsersLoading ? (
+              {allUsersLoading ? (
                 <div className="flex justify-center py-16"><Loader2 size={28} className="animate-spin text-amber-400"/></div>
-              ) : displayedReaders.length === 0 ? (
+              ) : readerQuery.trim() && displayedReaders.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-slate-400">
                   <p className="text-3xl mb-3">🔍</p>
                   <p className="text-sm font-semibold text-slate-500">{t('soc_no_results_for')} "{readerQuery}"</p>
                 </div>
               ) : (
                 <>
-                  <p className="text-xs text-slate-400 font-medium px-1">{displayedReaders.length} {t('soc_results')}</p>
-                  {displayedReaders.map(u => (
-                    <UserCard key={u.uid} user={u} isFollowing={followingSet.has(u.uid)} onSelect={setSelectedUser}/>
+                  <p className="text-xs text-slate-400 font-medium px-1">{(readerQuery.trim() ? displayedReaders : readersByLastSeen).length} {t('soc_results')}</p>
+                  {(readerQuery.trim() ? displayedReaders : readersByLastSeen).map(u => (
+                    <ReaderRow key={u.uid} user={u} isFollowing={followingSet.has(u.uid)} onSelect={setSelectedUser}
+                      onToggleFollow={async () => { followingSet.has(u.uid) ? await unfollowUser(u.uid) : await followUser(u.uid) }}
+                      onMessage={setChatTarget}/>
                   ))}
                 </>
               )}

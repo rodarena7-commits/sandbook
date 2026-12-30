@@ -19,7 +19,7 @@ export function useAllUsers(myUid) {
 
   useEffect(() => {
     if (!myUid) return
-    const q = query(collection(db, 'users'), limit(200))
+    const q = query(collection(db, 'users'), limit(1000))
     const unsub = onSnapshot(q, snap => {
       setUsers(
         snap.docs

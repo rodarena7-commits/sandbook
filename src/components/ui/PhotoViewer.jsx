@@ -61,7 +61,7 @@ export default function PhotoViewer({ uid, currentUrl, name, canDelete = false, 
 
   return (
     <div
-      className="fixed inset-0 z-[300] bg-black flex flex-col"
+      className="fixed inset-0 z-[300] bg-black"
       // Deslizar cambia de foto sólo si no está ampliada y es con un solo dedo
       onTouchStart={e => { touchX.current = !zoomed && e.touches.length === 1 ? e.touches[0].clientX : null }}
       onTouchMove={e => { if (e.touches.length > 1) touchX.current = null }}
@@ -72,7 +72,7 @@ export default function PhotoViewer({ uid, currentUrl, name, canDelete = false, 
         touchX.current = null
       }}
     >
-      <div className="flex items-center gap-3 px-4 pt-12 pb-3 text-white flex-shrink-0">
+      <div className="absolute top-0 inset-x-0 z-10 flex items-center gap-3 px-4 pt-10 pb-6 text-white bg-gradient-to-b from-black/70 to-transparent">
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold truncate">{name || t('st_profile_photo')}</p>
           <p className="text-[11px] text-white/60">
@@ -92,7 +92,7 @@ export default function PhotoViewer({ uid, currentUrl, name, canDelete = false, 
         </button>
       </div>
 
-      <div className="flex-1 relative flex items-center justify-center px-2 min-h-0">
+      <div className="absolute inset-0 flex items-center justify-center">
         {photo ? (
           <ZoomableImage src={bigPhoto(photo.url)} onZoomChange={setZoomed} />
         ) : (
@@ -114,7 +114,7 @@ export default function PhotoViewer({ uid, currentUrl, name, canDelete = false, 
       </div>
 
       {/* Miniaturas */}
-      <div className="flex-shrink-0 pb-8 pt-3 px-4">
+      <div className="absolute bottom-0 inset-x-0 z-10 pb-8 pt-3 px-4 pointer-events-none [&_button]:pointer-events-auto">
         {history === null ? (
           <div className="flex justify-center"><Loader2 size={18} className="animate-spin text-white/50" /></div>
         ) : photos.length > 1 ? (
@@ -126,9 +126,7 @@ export default function PhotoViewer({ uid, currentUrl, name, canDelete = false, 
               </button>
             ))}
           </div>
-        ) : (
-          <p className="text-[11px] text-white/40 text-center">{t('ph_no_history')}</p>
-        )}
+        ) : null}
       </div>
     </div>
   )

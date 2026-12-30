@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Plus } from 'lucide-react'
 import { useStatuses } from '../../contexts/StatusContext'
 import StatusRing from './StatusRing'
@@ -18,9 +19,24 @@ export default function StatusBar({ myProfile }) {
   const { myUid, byUser, queue, hasStatus, openStatuses, openCreate } = useStatuses()
   const others = queue.filter(u => u !== myUid)
   const mine = hasStatus(myUid)
+  const drag = useRef(null)
+
+  // En la compu la fila se desliza arrastrando con el mouse (en el celular, con el dedo)
+  function onMouseDown(e) { drag.current = { x: e.clientX, left: e.currentTarget.scrollLeft, moved: false } }
+  function onMouseMove(e) {
+    const d = drag.current
+    if (!d || e.buttons !== 1) return
+    if (Math.abs(e.clientX - d.x) > 5) d.moved = true
+    e.currentTarget.scrollLeft = d.left - (e.clientX - d.x)
+  }
+  function onClickCapture(e) {
+    if (drag.current?.moved) { e.stopPropagation(); e.preventDefault() }
+    drag.current = null
+  }
 
   return (
-    <div className="flex gap-3 overflow-x-auto scrollbar-none px-4 py-3 bg-white border-b border-slate-100" data-tour="soc-status">
+    <div className="flex gap-3 overflow-x-auto scrollbar-none px-4 py-3 bg-white border-b border-slate-100" data-tour="soc-status"
+      onMouseDown={onMouseDown} onMouseMove={onMouseMove} onClickCapture={onClickCapture} onDragStart={e => e.preventDefault()}>
       <div className="flex flex-col items-center w-16 flex-shrink-0">
         <div className="relative">
           <button onClick={() => (mine ? openStatuses(myUid, true) : openCreate())} aria-label={mine ? t('st_view_mine') : t('st_add')}>
