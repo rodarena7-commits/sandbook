@@ -33,6 +33,27 @@ async function openLibraryAuthor(name) {
   return found.get(name)
 }
 
+// Si Open Library no tiene foto, se usa la de Wikipedia, sólo cuando el artículo
+// describe a alguien que escribe o predica (para no poner la foto de otra cosa)
+const WRITER = /escrit|autor|author|writer|novel|poet|teólog|theolog|pastor|predicador|preacher|evangel|ilustr|illustrator|filósof|philosoph|periodista|journalist/i
+const wiki = new Map()
+async function wikipediaPhoto(name) {
+  if (!wiki.has(name)) {
+    wiki.set(name, (async () => {
+      for (const lang of ['es', 'en']) {
+        try {
+          const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name.replace(/ /g, '_'))}?redirect=true`)
+          if (!r.ok) continue
+          const d = await r.json()
+          if (d.type === 'standard' && d.thumbnail?.source && WRITER.test(d.description || '')) return d.thumbnail.source
+        } catch {}
+      }
+      return null
+    })())
+  }
+  return wiki.get(name)
+}
+
 function AuthorTile({ author, favorite, uid, savedIds, onAddBook, onToggleFav, onViewPosts }) {
   const { t } = useAuth()
   const ref = useRef(null)
@@ -59,11 +80,26 @@ function AuthorTile({ author, favorite, uid, savedIds, onAddBook, onToggleFav, o
       const own = await getGlobalAuthorPhoto(author.name) || favorite?.photoUrl
       if (own && !cancelled) { setInfo(i => ({ ...i, photoUrl: own })); setFailed(false) }
       const ol = await openLibraryAuthor(author.name)
-      if (!cancelled) setInfo({ olid: ol.olid || favorite?.olid || null, photoUrl: own || ol.photoUrl || null })
+      if (!cancelled) {
+        setInfo({ olid: ol.olid || favorite?.olid || null, photoUrl: own || ol.photoUrl || null })
+        setLoaded(true)
+      }
     }
     load()
     return () => { cancelled = true }
   }, [visible, author.name])
+
+  // Sin foto, o la de Open Library no existe: probar Wikipedia una vez
+  const [loaded, setLoaded] = useState(false)
+  const triedWiki = useRef(false)
+  async function tryWikipedia() {
+    if (triedWiki.current) { setFailed(true); return }
+    triedWiki.current = true
+    const url = await wikipediaPhoto(author.name)
+    if (url) { setInfo(i => ({ ...i, photoUrl: url })); setFailed(false) }
+    else setFailed(true)
+  }
+  useEffect(() => { if (loaded && !info.photoUrl) tryWikipedia() }, [loaded, info.photoUrl])
 
   const photo  = !failed && info.photoUrl
   const detail = { name: author.name, olid: info.olid, photoUrl: photo || null, id: favorite?.id }
@@ -74,7 +110,7 @@ function AuthorTile({ author, favorite, uid, savedIds, onAddBook, onToggleFav, o
       <button onClick={() => setOpen(true)} className="w-full flex flex-col items-center">
         <div className="relative w-14 h-14 rounded-full bg-amber-100 border-2 border-amber-200 overflow-hidden flex items-center justify-center font-bold text-amber-600 text-lg">
           {author.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
-          {photo && <img src={photo} alt={author.name} referrerPolicy="no-referrer" onError={() => setFailed(true)}
+          {photo && <img src={photo} alt={author.name} referrerPolicy="no-referrer" onError={tryWikipedia}
             className="absolute inset-0 w-full h-full object-cover text-transparent" />}
         </div>
         <p className="w-full mt-1.5 text-xs font-semibold text-slate-800 line-clamp-2 leading-tight min-h-[2rem]">{author.name}</p>

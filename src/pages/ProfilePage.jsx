@@ -146,7 +146,8 @@ export function AuthorDetailSheet({ author, uid, savedIds, onAddBook, onPhotoSav
                     <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-3">
                       {t('prof_books_by', { name: author.name, n: books.length })}
                     </p>
-                    <div className="grid grid-cols-3 gap-3">
+                    {/* La misma grilla que la biblioteca */}
+                    <div className="grid grid-cols-3 lg:grid-cols-8 gap-3">
                       {books.map(b => {
                         const saved = savedIds?.has(b.bookId)
                         return (
