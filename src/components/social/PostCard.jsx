@@ -3,6 +3,7 @@ import { BookOpen, Heart, Trash2, MoreHorizontal, Pencil, Share2, Send, Repeat2,
 import { useAuth } from '../../contexts/AuthContext'
 
 import { timeAgo } from '../../utils/timeAgo'
+import PresenceDot from '../ui/PresenceDot'
 
 function Avatar({ photoURL, displayName, size = 'md' }) {
   const initials = (displayName || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
@@ -142,8 +143,9 @@ export default function PostCard({ post, myUid, authorUser, onLike, onDelete, on
 
       {/* Header */}
       <div className="flex items-center gap-2.5 px-4 pt-3.5 pb-2">
-        <button onClick={() => onUserPress?.({ uid: post.uid, displayName: post.displayName, photoURL: post.photoURL })}>
+        <button className="relative flex-shrink-0" onClick={() => onUserPress?.({ uid: post.uid, displayName: post.displayName, photoURL: post.photoURL })}>
           <Avatar photoURL={post.photoURL} displayName={post.displayName} />
+          <PresenceDot uid={post.uid} size="w-2.5 h-2.5" />
         </button>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">

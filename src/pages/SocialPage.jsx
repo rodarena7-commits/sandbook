@@ -10,6 +10,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useUsers } from '../hooks/useUsers'
 import { useFeed, feedAction } from '../hooks/useFeed'
 import { useBookLikes } from '../hooks/useBookLikes'
+import PresenceDot from '../components/ui/PresenceDot'
 import AvatarActions from '../components/status/AvatarActions'
 import LibraryAuthors from '../components/social/LibraryAuthors'
 import CountryFlag from '../components/ui/CountryFlag'
@@ -45,7 +46,7 @@ const TABS = [
 ]
 
 // ── Avatar con punto online ─────────────────────────────────
-function Avatar({ uid, photoURL, displayName, size = 'md', online = false }) {
+function Avatar({ uid, photoURL, displayName, size = 'md', presence }) {
   const [imgError, setImgError] = useState(false)
   const init = (displayName||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()
   const sz = { sm:'w-8 h-8 text-xs', md:'w-10 h-10 text-sm', lg:'w-14 h-14 text-lg' }[size] || 'w-10 h-10 text-sm'
@@ -58,10 +59,7 @@ function Avatar({ uid, photoURL, displayName, size = 'md', online = false }) {
           : <div className={`${sz} rounded-full bg-amber-100 border-2 border-amber-200 flex items-center justify-center font-bold text-amber-600`}>{init}</div>
         }
       </StatusRing>
-      {online && (
-        <span className={`absolute bottom-0 right-0 ${dotSize} bg-green-400 border-2 border-white rounded-full`}
-              style={{boxShadow:'0 0 6px #4ade80'}} />
-      )}
+      {presence && <PresenceDot user={presence} size={dotSize} />}
     </div>
   )
 }
@@ -87,7 +85,7 @@ function FeedItem({ item, onUserPress }) {
     <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
       <button onClick={() => onUserPress(item.user)}
         className="flex items-center gap-2.5 px-3 pt-3 pb-2 w-full text-left hover:bg-slate-50">
-        <Avatar uid={item.user.uid} photoURL={item.user.photoURL} displayName={item.user.displayName} size="sm" />
+        <Avatar uid={item.user.uid} photoURL={item.user.photoURL} displayName={item.user.displayName} size="sm" presence={item.user} />
         <div className="flex-1 min-w-0">
           <span className="text-xs font-semibold text-slate-800">{item.user.displayName || t('soc_reader_default')}</span>
           <span className="text-xs text-slate-400"> {feedAction(item.book, t)}</span>
@@ -116,7 +114,7 @@ function UserCard({ user, isFollowing, onSelect }) {
   return (
     <button onClick={() => onSelect(user)}
       className="w-full flex items-center gap-3 bg-white rounded-2xl p-3 shadow-sm border border-slate-100 active:bg-slate-50 text-left">
-      <Avatar uid={user.uid} photoURL={user.photoURL} displayName={user.displayName} online={user.online} />
+      <Avatar uid={user.uid} photoURL={user.photoURL} displayName={user.displayName} presence={user} />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
           <p className="text-sm font-semibold text-slate-800 line-clamp-1">{user.displayName||t('soc_reader_default')}</p>
@@ -141,7 +139,7 @@ function ReaderRow({ user, isFollowing, onSelect, onToggleFollow, onMessage }) {
     setBusy(true)
     try { await onToggleFollow() } finally { setBusy(false) }
   }
-  const avatar = <Avatar uid={user.uid} photoURL={user.photoURL} displayName={user.displayName} online={user.online} size="lg" />
+  const avatar = <Avatar uid={user.uid} photoURL={user.photoURL} displayName={user.displayName} presence={user} size="lg" />
   return (
     <div className="flex flex-col items-center text-center bg-white rounded-2xl p-2 shadow-sm border border-slate-100 min-w-0">
       {user.photoURL
@@ -194,7 +192,7 @@ function AdminUserRow({ user, onSelect }) {
   return (
     <button onClick={() => onSelect(user)}
       className="w-full flex items-center gap-3 bg-white rounded-2xl p-3 shadow-sm border border-slate-100 active:bg-slate-50 text-left">
-      <Avatar uid={user.uid} photoURL={user.photoURL} displayName={user.displayName} size="sm" online={user.online} />
+      <Avatar uid={user.uid} photoURL={user.photoURL} displayName={user.displayName} size="sm" presence={user} />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
           <p className="text-xs font-semibold text-slate-800 line-clamp-1">{user.displayName||t('soc_no_name')}</p>
@@ -222,7 +220,7 @@ function FollowingCard({ user, onSelect }) {
   return (
     <button onClick={() => onSelect(user)}
       className="w-full flex items-center gap-3 bg-white rounded-2xl p-3 shadow-sm border border-slate-100 active:bg-slate-50 text-left">
-      <Avatar uid={user.uid} photoURL={user.photoURL} displayName={user.displayName} online={user.online} />
+      <Avatar uid={user.uid} photoURL={user.photoURL} displayName={user.displayName} presence={user} />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
           <p className="text-sm font-semibold text-slate-800 line-clamp-1">{user.displayName||t('soc_reader_default')}</p>

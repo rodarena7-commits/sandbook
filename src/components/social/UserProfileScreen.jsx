@@ -20,6 +20,7 @@ import BookThread from './BookThread'
 import AvatarActions from '../status/AvatarActions'
 import CountryFlag from '../ui/CountryFlag'
 import StatusRing from '../status/StatusRing'
+import PresenceDot from '../ui/PresenceDot'
 
 function BookLikeButton({ bookId, ownerUid, myUid }) {
   const { count, liked, loading, toggle } = useBookLikes(bookId, ownerUid, myUid)
@@ -161,6 +162,7 @@ export default function UserProfileScreen({ targetUser, isFollowing, onFollow, o
               <Avatar photoURL={fullUser.photoURL} displayName={fullUser.displayName} size="lg" />
             </StatusRing>
           </AvatarActions>
+          <PresenceDot uid={fullUser.uid} size="w-4 h-4" />
         </div>
       </div>
 

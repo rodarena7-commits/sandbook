@@ -11,6 +11,7 @@ import { useVoiceRecorder, MAX_VOICE_SECONDS } from '../../hooks/useVoiceRecorde
 import { useAuth } from '../../contexts/AuthContext'
 import { useUsers } from '../../hooks/useUsers'
 import UserProfileScreen from '../social/UserProfileScreen'
+import PresenceDot from '../ui/PresenceDot'
 
 const PdfViewerSheet = lazy(() => import('../ui/PdfViewerSheet'))
 
@@ -193,11 +194,14 @@ export default function ChatWindow({ myUid, myProfile, otherUser, canSend, onSen
         <button onClick={onBack} className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 text-slate-500">
           <ArrowLeft size={16} />
         </button>
-        <AvatarActions uid={otherUser.uid} photoURL={otherUser.photoURL} name={otherUser.displayName}>
-          <StatusRing uid={otherUser.uid}>
-            <Avatar photoURL={otherUser.photoURL} displayName={otherUser.displayName} size={8} />
-          </StatusRing>
-        </AvatarActions>
+        <span className="relative flex-shrink-0">
+          <AvatarActions uid={otherUser.uid} photoURL={otherUser.photoURL} name={otherUser.displayName}>
+            <StatusRing uid={otherUser.uid}>
+              <Avatar photoURL={otherUser.photoURL} displayName={otherUser.displayName} size={8} />
+            </StatusRing>
+          </AvatarActions>
+          <PresenceDot uid={otherUser.uid} size="w-2.5 h-2.5" />
+        </span>
         <button type="button" onClick={() => setShowProfile(true)} className="flex-1 min-w-0 text-left">
           <p className="font-semibold text-slate-800 text-sm">{otherUser.displayName || 'Lector'}</p>
           {!canSend && <p className="text-[10px] text-slate-400 flex items-center gap-1"><Lock size={9} /> {t('chat_no_messages')}</p>}
