@@ -326,7 +326,7 @@ export default function BookfreePage() {
                 <Loader2 size={28} className="animate-spin text-rose-400" />
               </div>
             ) : (
-              <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 gap-2">
+              <div className="grid grid-cols-3 lg:grid-cols-8 gap-3">
                 {featured.map(book => (
                   <FeaturedTile
                     key={book.id}
