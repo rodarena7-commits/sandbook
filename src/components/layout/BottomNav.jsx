@@ -1,5 +1,6 @@
 import { BookOpen, Search, Users, Gift, MessageCircle, User } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
+import { hiddenTabsFor } from '../../utils/simpleAccounts'
 
 const TABS = [
   { id: 'library',  translationKey: 'nav_library',  icon: BookOpen       },
@@ -11,12 +12,13 @@ const TABS = [
 ]
 
 export default function BottomNav({ active, onChange, badges = {} }) {
-  const { t } = useAuth()
+  const { t, user } = useAuth()
+  const hidden = hiddenTabsFor(user?.uid)
 
   return (
     <nav data-tour="nav" className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 z-50">
       <div className="flex items-center justify-around w-full max-w-4xl mx-auto">
-        {TABS.map(({ id, translationKey, icon: Icon }) => {
+        {TABS.filter(tab => !hidden.includes(tab.id)).map(({ id, translationKey, icon: Icon }) => {
           const isActive = active === id
           const badge = badges[id] || 0
           return (

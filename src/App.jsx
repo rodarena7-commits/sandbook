@@ -21,6 +21,7 @@ import { StatusProvider } from './contexts/StatusContext'
 import SectionTour from './components/ui/SectionTour'
 import { TOURS } from './utils/tourSteps'
 import { trackScreen } from './utils/analytics'
+import { hiddenTabsFor } from './utils/simpleAccounts'
 
 function AppContent() {
   const { user, profile, loading, t } = useAuth()
@@ -60,6 +61,11 @@ function AppContent() {
   useEffect(() => {
     if (widgetAction) setActiveTab('search')
   }, [widgetAction])
+
+  // En las cuentas simples, las secciones ocultas tampoco se abren por otro camino
+  useEffect(() => {
+    if (hiddenTabsFor(user?.uid).includes(activeTab)) setActiveTab('library')
+  }, [user?.uid, activeTab])
 
   if (loading) return <Loader />
   if (!user)   return <LoginScreen />
@@ -101,7 +107,7 @@ function AppContent() {
         </div>
       )}
       <main className="w-full">
-        {pages[activeTab]}
+        {pages[hiddenTabsFor(user.uid).includes(activeTab) ? 'library' : activeTab]}
       </main>
       <BottomNav
         active={activeTab}
