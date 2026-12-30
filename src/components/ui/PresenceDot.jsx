@@ -53,7 +53,7 @@ export default function PresenceDot({ user, uid, size = 'w-3 h-3' }) {
   const s = STYLES[id && id === me?.uid ? 'green' : presenceOf(data)]
   return (
     <span title={s.label} role="img" aria-label={s.label}
-      className={`absolute bottom-0 right-0 z-10 ${size} ${s.cls} border-2 border-white rounded-full`}
+      className={`absolute bottom-0 right-0 ${size} ${s.cls} border-2 border-white rounded-full`}
       style={{ boxShadow: `0 0 6px ${s.glow}` }} />
   )
 }
